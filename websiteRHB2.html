@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RHB Ocean Harmony Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --primary: #0A2540;
+            --rhb-blue: #0052D4;
+            --accent-green: #00D4B2;
+            --accent-gold: #FFC72C;
+            --bg-light: #F1F5F9;
+            --text-dark: #1E293B;
+            /* 3D Soft Depth Layering Shadows */
+            --shadow-3d: 0 15px 35px -5px rgba(10, 37, 64, 0.1), 0 10px 20px -6px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255,255,255,0.6);
+            --shadow-sunken: inset 0 4px 8px rgba(0, 0, 0, 0.08);
+            --shadow-btn-lift: 0 8px 20px rgba(0, 212, 178, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 3D Sidebar Container */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(185deg, #06182C 0%, #0A2540 100%);
+            color: white;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid rgba(255,255,255,0.05);
+        }
+
+        .logo-area span { color: var(--accent-green); }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 2rem;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #94A3B8;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(0, 82, 212, 0.2) 0%, rgba(0, 212, 178, 0.1) 100%);
+            color: white;
+            border-color: rgba(0, 212, 178, 0.3);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+        }
+
+        /* Central Work Delivery Node */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .content-body-scroller {
+            flex: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .badge {
+            background: white;
+            color: var(--rhb-blue);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05), inset 0 -2px 0 #E2E8F0;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* View Panels System Initialization */
+        .view-panel { display: none; }
+        .view-panel.active-view { display: block; }
+
+        /* Structural 3D Dashboard Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-info h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #64748B;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-info p {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .metric-icon {
+            padding: 14px;
+            border-radius: 16px;
+            background: #F0FDFA;
+            color: var(--accent-green);
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.05);
+        }
+
+        /* Workspace Core Configurations */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 2.5rem;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .panel h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Real-Time Form Fields & Interactive Triggers */
+        .calc-group { margin-bottom: 1.5rem; }
+
+        .calc-group label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            color: #475569;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            background: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 0.25rem 1rem;
+            box-shadow: var(--shadow-sunken);
+            transition: all 0.2s ease;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--rhb-blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 82, 212, 0.1);
+        }
+
+        .input-container input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 0.75rem 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            outline: none;
+        }
+
+        .input-container .unit {
+            font-weight: 800;
+            color: #94A3B8;
+            font-size: 0.9rem;
+        }
+
+        /* 3D Sunken Result Frame Container */
+        .result-frame {
+            background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: var(--shadow-sunken);
+            border: 1px solid #E2E8F0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-val {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #059669;
+            text-shadow: 0 2px 4px rgba(5, 150, 105, 0.1);
+        }
+
+        /* Interactive Interface Button */
+        .btn-convert {
+            width: 100%;
+            background: linear-gradient(135deg, #00A896 0%, #028090 100%);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(2, 128, 144, 0.25);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 1.5rem;
+        }
+
+        .btn-convert:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(2, 128, 144, 0.35);
+        }
+
+        .btn-convert:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 10px rgba(2, 128, 144, 0.25);
+        }
+
+        /* 3D Bank Card Component Frame */
+        .card-preview-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        /* Real Image Integration Frame Strategy */
+        .card-graphic-wrapper {
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1.586 / 1; /* ISO ID-1 Standard banking aspect ratio */
+            background: linear-gradient(135deg, #0052D4 0%, #4364F7 100%);
+            border-radius: 18px;
+            box-shadow: 0 25px 50px -12px rgba(10, 37, 64, 0.35);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card-graphic-wrapper:hover {
+            transform: rotateY(10deg) rotateX(10deg) scale(1.03);
+        }
+
+        /* Internal image rendering layout rules */
+        .card-graphic-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Fallback elements displayed if no image src is mapped */
+        .card-fallback-ui {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 1.75rem;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Production Institutional Identification Stamp Footer */
+        .upsi-footer {
+            background: white;
+            border-top: 1px solid #E2E8F0;
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #64748B;
+            font-weight: 600;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.02);
+        }
+
+        .upsi-footer span {
+            color: var(--rhb-blue);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div>
+            <div class="logo-area">
+                <i data-lucide="waves"></i>
+                <div>RHB <span>Ocean</span></div>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" onclick="switchView('dashboard', this)">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </li>
+                <li class="nav-item" onclick="switchView('hubs', this)">
+                    <i data-lucide="map-pin"></i> Activation Hubs
+                </li>
+                <li class="nav-item" onclick="switchView('leaderboard', this)">
+                    <i data-lucide="users"></i> Leaderboard
+                </li>
+                <li class="nav-item" onclick="switchView('analytics', this)">
+                    <i data-lucide="bar-chart-3"></i> ROI Analytics
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-body-scroller">
+            
+            <div id="view-dashboard" class="view-panel active-view">
+                <div class="header">
+                    <div>
+                        <h1>"Trash to Gold" Pilot Portal</h1>
+                        <p style="color: #64748B; font-size: 0.95rem; margin-top: 4px;">Campaign Conversion & User Acquisition Deck</p>
+                    </div>
+                    <div class="badge">RHB Pitch Optimization Mode</div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Total Diverted</h3>
+                            <p>4,850 kg</p>
+                        </div>
+                        <div class="metric-icon"><i data-lucide="shield-check"></i></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>RHB CAC Disbursed</h3>
+                            <p>RM 12,420</p>
+                        </div>
+                        <div class="metric-icon" style="color: var(--accent-gold); background: #FFFDF5;"><i data-lucide="banknote"></i></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Accounts Onboarded</h3>
+                            <p>384 Users</p>
+                        </div>
+                        <div class="metric-icon" style="color: #3B82F6; background: #EFF6FF;"><i data-lucide="user-check"></i></div>
+                    </div>
+                </div>
+
+                <div class="workspace-grid">
+                    <div class="panel">
+                        <h2><i data-lucide="scale" style="color: var(--accent-green);"></i> Weighing Conversion Node</h2>
+                        <p style="color: #64748B; font-size: 0.9rem; margin-bottom: 2rem;">Adjust the inputs below to calculate the instant user activation bonus funded by RHB's Marketing CAC budget.</p>
+                        
+                        <div class="calc-group">
+                            <label>Sorted PET Plastics (Premium Rate: RM4.00/kg)</label>
+                            <div class="input-container">
+                                <input type="number" id="pet-weight" value="8" min="0" oninput="runLiveConversion()">
+                                <span class="unit">KG</span>
+                            </div>
+                        </div>
+
+                        <div class="calc-group">
+                            <label>General Marine Litter / Mixed Debris (Standard Rate: RM2.00/kg)</label>
+                            <div class="input-container">
+                                <input type="number" id="mixed-weight" value="15" min="0" oninput="runLiveConversion()">
+                                <span class="unit">KG</span>
+                            </div>
+                        </div>
+
+                        <div class="result-frame">
+                            <div>
+                                <p style="font-size: 0.85rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Earned Card Loadout Balance</p>
+                                <p style="font-size: 0.85rem; color: #64748B; margin-top: 2px;">Direct acquisition deposit value</p>
+                            </div>
+                            <div class="result-val" id="total-payout-display">RM 62.00</div>
+                        </div>
+
+                        <button class="btn-convert" onclick="triggerOnboardingSequence()">
+                            <i data-lucide="fingerprint"></i> Execute Instant Card Issuance
+                        </button>
+                    </div>
+
+                    <div class="panel card-preview-node">
+                        <div class="card-graphic-wrapper">
+                            <img id="rhb-card-img" src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=600&q=80" alt="RHB Ocean Harmony Card Visual Node">
+                            
+                            <div class="card-fallback-ui">
+                                <div style="font-weight: 800; font-size: 1.1rem; letter-spacing: 1px;">RHB OCEAN</div>
+                                <div style="font-family: monospace; font-size: 1.2rem; letter-spacing: 2px; text-shadow: 0 2px 4px rgba(0,0,0,0.4);">•••• •••• •••• 2026</div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; letter-spacing: 1px;">
+                                    <span>HARMONY DEBIT</span>
+                                    <span>BETA TEST NODE</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p style="color: #64748B; font-size: 0.85rem; text-align: center; max-width: 280px; font-weight: 600;">
+                            Interactive 3D Card Engine previewing programmatic e-KYC activation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-hubs" class="view-panel">
+                <div class="header">
+                    <div>
+                        <h1>Deployment Beach Sites</h1>
+                        <p style="color: #64748B; font-size: 0.95rem; margin-top: 4px;">Active regional conversion hubs across Malaysian coasts.</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <p style="font-weight: 600; color: #64748B;">No external GIS map plugins found. Live site instances ready at Port Dickson (Negeri Sembilan) and Pantai Kelanang (Selangor).</p>
+                </div>
+            </div>
+
+            <div id="view-leaderboard" class="view-panel">
+                <div class="header">
+                    <div>
+                        <h1>Volunteer Conservation Leaderboard</h1>
+                        <p style="color: #64748B; font-size: 0.95rem; margin-top: 4px;">Top-tier coastal conversion participants leading the transformation framework.</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <p style="font-weight: 600; color: #64748B;">User metric ranking indices generated dynamically inside active structural server nodes.</p>
+                </div>
+            </div>
+
+            <div id="view-analytics" class="view-panel">
+                <div class="header">
+                    <div>
+                        <h1>RHB Corporate Value & Acquisition Metrics</h1>
+                        <p style="color: #64748B; font-size: 0.95rem; margin-top: 4px;">Analyzing how green operations compress real marketing expenditures.</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <p style="font-weight: 600; color: #64748B;">Traditional Banking CAC: RM 120.00 | Trash to Gold Active CAC: RM 42.50. Net operational cash flow saved per user acquisition: +64.5% efficiency gain.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="upsi-footer">
+            <div>Project Ecosystem: <span>"Trash to Gold"</span> Campaign Development Framework</div>
+            <div>Status: <span>Beta Prototype Mode (2026)</span> | Managed by <span>UPSI Students</span></div>
+        </footer>
+    </div>
+
+    <script>
+        // Init Lucide Vector Asset Framework
+        lucide.createIcons();
+
+        // Optimized conversion rates matching target CAC budget strategy
+        const PREMIUM_PET_RATE = 4.00;
+        const STANDARD_MIXED_RATE = 2.00;
+
+        function runLiveConversion() {
+            const petWeight = parseFloat(document.getElementById('pet-weight').value) || 0;
+            const mixedWeight = parseFloat(document.getElementById('mixed-weight').value) || 0;
+            
+            const realPayoutCalculated = (petWeight * PREMIUM_PET_RATE) + (mixedWeight * STANDARD_MIXED_RATE);
+            
+            document.getElementById('total-payout-display').innerText = `RM ${realPayoutCalculated.toFixed(2)}`;
+        }
+
+        function triggerOnboardingSequence() {
+            alert("Security Handshake Notice:\nAccount initialization executed. Transferring generated trash-to-gold values directly into the customer's secure card vault.");
+        }
+
+        // High Performance Tab Navigation Switch Engine
+        function switchView(targetViewId, clickedTab) {
+            // Unset all display blocks
+            document.querySelectorAll('.view-panel').forEach(panel => {
+                panel.classList.remove('active-view');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Target mapping trigger
+            document.getElementById(`view-${targetViewId}`).classList.add('active-view');
+            clickedTab.classList.add('active');
+        }
+    </script>
+</body>
+</html>
